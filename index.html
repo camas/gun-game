@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gun-game</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0d1018; overflow: hidden; }
+    /* Bevy sizes the canvas to fill this. */
+    main { position: fixed; inset: 0; }
+    canvas { display: block; outline: none; image-rendering: pixelated; }
+    #status {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      color: #9aa3b5; font: 16px/1.4 monospace; text-align: center; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <main><canvas id="game" tabindex="0"></canvas></main>
+  <div id="status">Loading…</div>
+  <script type="module">
+    import init from "./gun-game-39df9eaa14b5.js";
+    const status = document.getElementById("status");
+    const canvas = document.getElementById("game");
+    // No right-click menu over the game.
+    canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+    // The game takes keys once its canvas has focus.
+    canvas.addEventListener("pointerdown", () => canvas.focus());
+    init().then(
+      () => {},
+      (e) => {
+        // Bevy ends `init` by throwing to hand control to the browser's event
+        // loop; that's not a failure.
+        if (String(e).includes("Using exceptions for control flow")) return;
+        status.textContent = "The game couldn't start: " + e;
+        throw e;
+      },
+    );
+    // The first frame replaces the loading text.
+    const started = () => {
+      if (canvas.width > 0) { status.remove(); canvas.focus(); } else requestAnimationFrame(started);
+    };
+    requestAnimationFrame(started);
+  </script>
+</body>
+</html>
